@@ -63,3 +63,16 @@ update the environment
 ```bash
 conda env update -f environment.yml
 ```
+
+# publish to S3 bucket
+
+in Creodias WAW3-2 region
+
+```bash
+s3cmd -c s3cfg.txt put -r ./data s3://LEON-P5/
+s3cmd -c s3cfg.txt put -r ./STAC s3://LEON-P5/
+```
+
+## Check STAC browser
+
+- https://browser.moregeo.it/external/s3.waw3-2.cloudferro.com/swift/v1/LEON-P5/STAC/catalog.json
