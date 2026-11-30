@@ -75,7 +75,7 @@ PROCESSING_DATETIME = datetime.datetime(
     2026, 4, 23, tzinfo=datetime.timezone.utc
 )  
 
-SCIENTIFIC_PUBLICATIONS: list[utils.scientific_ext.Publication] = []  # TODO
+SCIENTIFIC_PUBLICATIONS: list[utils.scientific_ext.Publication] = []
 
 TEMPORAL_START = datetime.datetime(2018, 1, 1, tzinfo=datetime.timezone.utc)
 TEMPORAL_END = datetime.datetime(
