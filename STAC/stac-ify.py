@@ -32,10 +32,16 @@ FILENAME_RE = re.compile(
 CATALOG_ID = "leon-p5"
 CATALOG_TITLE = "LEON Pilot 5 - Natural Capital and Economic Accounting"
 CATALOG_DESCRIPTION = (
-    "Output experimental dataset of LEON Pilot 5: land-use intensity (LUI) and "
+    "Output experimental dataset of LEON Pilot 5: land use intensity (LUI) and "
     "predicted Biodiversity Intactness Index (BII) for Denmark and the Netherlands, 2018-2023."
 )
-KEYWORDS = []  # TODO
+KEYWORDS = [
+    "land use",
+    "land use intensity",
+    "biodiversity intactness index",
+    "denmark",
+    "netherlands",
+] 
 
 LICENSE = "CC-BY-NC-4.0"
 
@@ -45,11 +51,29 @@ OSC_PROJECT_WEBSITE = "https://www.leon-naturefinance.org/"
 OSC_INITIATIVE = "apex"
 OSC_CONTRACT_NUMBER = "4000146275/24/I-NS"
 # OSC_VARIABLES = ["Land use intensity", "Biodiversity intactness index"]
-OSC_MISSIONS = ["PLACEHOLDER"]  # TODO
+OSC_MISSIONS = [
+    "sentinel-1",  # HRL Croplands bare-soil duration (with Sentinel-2)
+    "sentinel-2",  # CLCplus Backbone; Tree Cover Density 2018; Small Woody Features 2021; bare soil; Natural Forests 2020; grassland mowing dates; GHSL 2018 built-up
+    "terra",  # MODIS: MOD17A3HGF NPP; WorldClim cloud cover and LST; GPW NDVI and LST; VIIRS-like lights EVI (MOD13A1)
+    "aqua-eos-pm-1",  # MODIS: GPW livestock water vapour only (MCD19A2, Terra+Aqua). Not WorldClim.
+    "landsat-7",  # GHSL 2000 built-up (ETM+); GPW livestock via GLAD Landsat grassland and cropland masks
+    "landsat-8",  # GPW livestock via GLAD ARD; GHSL 2014 built-up collection
+    "landsat-9",  # GPW livestock only, via GLAD ARD-2 grassland (Landsat 5/7/8/9)
+    "dmsp",  # VIIRS-like nighttime lights, DMSP-OLS for 2000–2013
+    "suomi-npp",  # VIIRS-like nighttime lights, VIIRS from 2013 onward
+    "srtm",  # WorldClim elevation covariate; GHSL building height (SRTM30), then population volume
+    "alos",  # GHSL population only: ALOS PRISM AW3D30 (2006–2011) -> building height -> built-up volume
+    "tandem-x",  # Natural Forests 2020 topography (FABDEM / Copernicus GLO-30)
+    "pleiades",  # Small Woody Features 2018 and 2021 (VHR mosaic)
+    "spot-6-7",  # Small Woody Features 2018 and 2021 (VHR mosaic)
+    "geoeye-1",  # Small Woody Features 2021 only (VHR mosaic, 3.81%)
+    "worldview-2",  # Small Woody Features 2021; Meta 1 m canopy height (Maxar Vivid2). WorldView-3 is in both mosaics and has no catalog id.
+    "gpm-global-precipitation-measurement",  # GPW livestock precipitation (IMERG)
+]
 
 PROCESSING_DATETIME = datetime.datetime(
-    2026, 1, 1, tzinfo=datetime.timezone.utc
-)  # TODO
+    2026, 4, 23, tzinfo=datetime.timezone.utc
+)  
 
 SCIENTIFIC_PUBLICATIONS: list[utils.scientific_ext.Publication] = []  # TODO
 
@@ -209,6 +233,15 @@ PROVIDERS: list[pystac.Provider] = [
         name="Assimila",
         roles=[pystac.ProviderRole.PROCESSOR],
         url="https://www.assimila.earth/",
+    ),
+    pystac.Provider(
+        name=(
+            "University of Copenhagen, "
+            "Department of Food and Resource Economics, "
+            "Section for Environment and Natural Resources"
+        ),
+        roles=[pystac.ProviderRole.PROCESSOR],
+        url="https://www.ku.dk/ifro/en/research/section-for-environment-and-natural-resources",
     ),
 ]
 
