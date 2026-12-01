@@ -10,16 +10,14 @@ The LUI layers provide a spatially explicit representation of land use classes a
 
 ## Classes
 
-| Land use | minimal | light | intense |
-| --- | --- | --- | --- |
-| Urban | 1 | 2 | 3 |
-| Crop | 4 | 5 | 6 |
-| Pasture | 7 | 8 | 9 |
-| Plantation | 10 | 11 | 12 |
-| Secondary vegetation, indeterminate age | 13 | 14 | 15 |
-| Secondary vegetation, young | 16 | 17 | 18 |
-| Secondary vegetation, intermediate | 19 | 20 | 21 |
-| Secondary vegetation, mature | 22 | 23 | 24 |
+- **Urban** — minimal 1, light 2, intense 3
+- **Crop** — minimal 4, light 5, intense 6
+- **Pasture** — minimal 7, light 8, intense 9
+- **Plantation** — minimal 10, light 11, intense 12
+- **Secondary vegetation, indeterminate age** — minimal 13, light 14, intense 15
+- **Secondary vegetation, young** — minimal 16, light 17, intense 18
+- **Secondary vegetation, intermediate** — minimal 19, light 20, intense 21
+- **Secondary vegetation, mature** — minimal 22, light 23, intense 24
 
 ## Known limitations
 
