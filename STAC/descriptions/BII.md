@@ -16,6 +16,6 @@ Following Steffen et al. (2015), BII values are classified as high risk  (<0.3),
 
 ## Known limitations
 
-- Land use intensity alone explains a small part of the variance in total abundance (ca. 2.3%) and compositional similarit (ca. 8.4%, together with geographic distance between sites). The layers therefore represent expected BII given land use intensity, with large unmodelled site-level variance, and BII should not be used as the sole biodiversity indicator.
+- Land use intensity alone explains a small part of the variance in total abundance (ca. 2.3%) and compositional similarity (ca. 8.4%, together with geographic distance between sites). The layers therefore represent expected BII given land use intensity, with large unmodelled site-level variance, and BII should not be used as the sole biodiversity indicator.
 - The PREDICTS database covers terrestrial biodiversity only; freshwater and marine biodiversity are not considered.
 - Some regions and land use intensity classes are much better represented in PREDICTS than others.
