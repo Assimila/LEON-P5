@@ -1,4 +1,4 @@
-Land-use intensity (LUI) for Denmark and the Netherlands for the years 2018–2023, produced by LEON Pilot 5 (Natural Capital and Economic Accounting).
+Land use intensity (LUI) for Denmark and the Netherlands for the years 2018–2023, produced by LEON Pilot 5 (Natural Capital and Economic Accounting).
 
 The LUI layers provide a spatially explicit representation of land use classes and their associated management intensity, following the PREDICTS land use and land use intensity framework (Hudson et al., 2014). Each pixel is assigned a land use type (e.g. cropland, pasture, plantation, secondary vegetation, urban) and one of three management intensity levels: minimal, light or intense. The layers are derived from yearly-updated Earth observation products, mainly from the Copernicus Land Monitoring Service (CLMS), and are the input to the pilot's Biodiversity Intactness Index (BII) predictions.
 
