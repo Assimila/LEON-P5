@@ -282,14 +282,17 @@ def parse_stem(path: Path) -> FileInfo:
     )
 
 
-def check_cog(path: Path):
+def check_cog(path: Path, verbose: bool = True) -> bool:
+    """Return True if the file is a valid COG."""
     is_valid, errors, warnings = cog_validate(path, quiet=True)
-    if not is_valid:
-        print(f"NOT A VALID COG: {path}")
-    for error in errors:
-        print(f"> ERROR: {error}")
-    for warning in warnings:
-        print(f"> WARNING: {warning}")
+    if verbose:
+        if not is_valid:
+            print(f"NOT A VALID COG: {path}")
+        for error in errors:
+            print(f"> ERROR: {error}")
+        for warning in warnings:
+            print(f"> WARNING: {warning}")
+    return is_valid
 
 
 def spatial_resolution_meters(
@@ -343,6 +346,9 @@ def build_item(
     item.common_metadata.end_datetime = end
 
     (asset,) = item.assets.values()
+    if check_cog(tif_path) and asset.media_type == pystac.MediaType.GEOTIFF:
+        asset.media_type = pystac.MediaType.COG
+
     (band,) = asset.extra_fields["bands"]
 
     # STAC-REC-05 - asset title
@@ -373,7 +379,6 @@ def build_collection(
     collection_title: str,
     band_name: str,
     osc_variables: list[str],
-    deferred: utils.defer_assignment.DeferAssignment,
     classes: list[Classification] | None = None,
 ) -> pystac.Collection:
     collection = pystac.Collection(
@@ -403,7 +408,7 @@ def build_collection(
 
     # REQUIRED A list of extension identifiers the Collection implements.
     # Must contain the following extensions: OSC, Scientific, Processing, Themes, CF
-    collection.stac_extensions.append(utils.osc_ext.SCHEMA_URI)
+    collection.stac_extensions.append(utils.osc_ext.SCHEMA_URI_V1_0_1)
     collection.stac_extensions.append(utils.scientific_ext.SCHEMA_URI)
     collection.stac_extensions.append(utils.processing_ext.SCHEMA_URI)
     collection.stac_extensions.append(utils.themes_ext.SCHEMA_URI)
@@ -413,14 +418,12 @@ def build_collection(
     collection.extra_fields["osc:type"] = "product"  # I guess "product", not "project"
     collection.extra_fields["osc:status"] = "completed"
     collection.extra_fields["osc:project"] = OSC_PROJECT
-    deferred(
-        collection.extra_fields, "osc:project_description", OSC_PROJECT_DESCRIPTION
-    )
-    deferred(collection.extra_fields, "osc:project_website", OSC_PROJECT_WEBSITE)
-    deferred(collection.extra_fields, "osc:initiative", OSC_INITIATIVE)
-    deferred(collection.extra_fields, "osc:contract-number", OSC_CONTRACT_NUMBER)
+    collection.extra_fields["osc:project_description"] = OSC_PROJECT_DESCRIPTION
+    collection.extra_fields["osc:project_website"] = OSC_PROJECT_WEBSITE
+    collection.extra_fields["osc:initiative"] = OSC_INITIATIVE
+    collection.extra_fields["osc:contract-number"] = OSC_CONTRACT_NUMBER
     collection.extra_fields["osc:variables"] = osc_variables
-    deferred(collection.extra_fields, "osc:missions", OSC_MISSIONS)
+    collection.extra_fields["osc:missions"] = OSC_MISSIONS
 
     # Scientific extension
     collection.extra_fields["sci:publications"] = SCIENTIFIC_PUBLICATIONS
@@ -447,7 +450,6 @@ def build_collection(
     tif_paths = sorted((DATA_DIR / collection_id).glob("*.tif"))
     for tif_path in tif_paths:
         print(f"processing {tif_path}")
-        check_cog(tif_path)
         item = build_item(tif_path, band_name=band_name, classes=classes)
         collection.add_item(item)
 
@@ -471,6 +473,23 @@ def stac_item_href(item: pystac.Item, parent_dir: str) -> str:
     return os.path.join(parent_dir, "items", f"{item.id}.json")
 
 
+def write_prr_collection(collection: pystac.Collection) -> None:
+    """Downgrade the OSC extension from v1.0.1 to v1.0.0.
+
+    Then write `collection.PRR.json` alongside `collection.json`.
+    Does not mutate the collection passed in.
+    """
+    self_href = collection.get_self_href()
+    if self_href is None:
+        raise ValueError(f"{collection.id} has no self href")
+    prr = collection.clone()
+    utils.osc_ext.downgrade_osc_schema(prr)
+    prr.save_object(
+        include_self_link=False,
+        dest_href=str(Path(self_href).with_name("collection.PRR.json")),
+    )
+
+
 def main() -> None:
     # clean up everything in STAC_DIR
     for path in STAC_DIR.glob("*"):
@@ -480,10 +499,6 @@ def main() -> None:
             path.unlink()
 
     STAC_DIR.mkdir(parents=True, exist_ok=True)
-
-    # PRR Collections Specifications requires OSC extension v1.0.0
-    # but also requires some "osc:" fields that are forbidden by the extension schema!
-    deferred = utils.defer_assignment.DeferAssignment()
 
     # root catalogue
     root = pystac.Catalog(
@@ -499,7 +514,6 @@ def main() -> None:
         collection_title="Land Use Intensity (LUI)",
         band_name="LUI",
         osc_variables=["Land use intensity"],
-        deferred=deferred,
         classes=LUI_CLASSES,
     )
     root.add_child(lui)
@@ -510,7 +524,6 @@ def main() -> None:
         collection_title="Biodiversity Intactness Index (BII)",
         band_name="BII",
         osc_variables=["Biodiversity intactness index"],
-        deferred=deferred,
     )
     root.add_child(bii)
 
@@ -518,8 +531,13 @@ def main() -> None:
         str(STAC_DIR), strategy=CustomLayoutStrategy(item_func=stac_item_href)
     )
     root.validate_all()
-    deferred.apply()
     root.save()
+
+    # Write a copy of each Collection that cites the OSC v1.0.0 schema.
+    # That copy fails its own schema, which is what the PRR specification requires.
+    for child in root.get_children():
+        if isinstance(child, pystac.Collection):
+            write_prr_collection(child)
 
 
 if __name__ == "__main__":
