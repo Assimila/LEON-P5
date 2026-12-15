@@ -17,33 +17,30 @@ $ tree
 .
 ├── STAC
 │   ├── catalog.json
-│   ├── BII
-│   │   ├── collection.json
-│   │   ├── thumbnail.jpg
-│   │   └── items/
-│   │       ├── <item-id>.json
-│   │       └── ...
-│   └── LUI
+│   └── <collection-1>
 │       ├── collection.json
-│       ├── thumbnail.jpg
+│       ├── thumbnail.png
 │       └── items/
-│           ├── <item-id>.json
+│           ├── <item-1>.json
 │           └── ...
 ├── data
-│   ├── BII
-│   │   └── ...
-│   └── LUI
-│       └── ...
+│   └── <output experimental dataset as provided by the project team>
 ├── descriptions
-│   ├── BII.md
-│   └── LUI.md
+│   ├── <collection-1>.md
+│   └── ...
 ├── thumbnails
-│   ├── BII.jpg
-│   └── LUI.jpg
+│   ├── <collection-1>.png
+│   └── ...
 ├── environment.yml
 ├── readme.md
 └── stac-ify.py
 ```
+
+1. Create the `data` directory, 
+from the sharepoint folder `09 - Work Packages/WP 2 Pilot Development/Deliverables/D2.5_Output_Experimental_Dataset/V2/P5_data`.
+2. Create and activate the conda environment
+3. run `stac-ify.py` to create the STAC catalogue
+4. push data/ and STAC/ to the S3 bucket
 
 # create conda environment
 
